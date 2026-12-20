@@ -7,17 +7,20 @@ on:
 
 jobs:
   qa:
-    uses: stakater/.github/.github/workflows/pull_request_doc_qa.yaml@v0.0.137
+    uses: stakater/.github/.github/workflows/pull_request_doc_qa.yaml@ea719d46f66b97b3aea083560b35b7262ca731db # v0.0.137
     with:
       MD_CONFIG: .github/md_config.json
       DOC_SRC: docs
       MD_LINT_CONFIG: .markdownlint.yaml
   build:
-    uses: stakater/.github/.github/workflows/pull_request_container_build.yaml@v0.0.137
+    uses: stakater/.github/.github/workflows/pull_request_container_build.yaml@ea719d46f66b97b3aea083560b35b7262ca731db # v0.0.137
     with:
       DOCKER_FILE_PATH: Dockerfile
       CONTAINER_REGISTRY_URL: ghcr.io/stakater
+      # A pull request from a fork gets no secrets, so it cannot log in to push a preview
+      # image; it still builds, which is what the required check is for.
+      PUSH_IMAGE: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
     secrets:
       CONTAINER_REGISTRY_USERNAME: ${{ github.actor }}
       CONTAINER_REGISTRY_PASSWORD: ${{ secrets.GHCR_TOKEN }}
-      SLACK_WEBHOOK_URL: ${{ secrets.STAKATER_DELIVERY_SLACK_WEBHOOK }}      
+      SLACK_WEBHOOK_URL: ${{ secrets.STAKATER_DELIVERY_SLACK_WEBHOOK }}
